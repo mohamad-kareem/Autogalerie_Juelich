@@ -1,0 +1,179 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+
+export type HeroSlide = {
+  src: string;
+  alt: string;
+  caption?: string;
+  href?: string;
+  /** focus point on phones, e.g. "62% center" */
+  position?: string;
+  /** focus point on desktop, e.g. "18% center" (keeps text in the photo on the left visible) */
+  desktopPosition?: string;
+};
+
+const INTERVAL = 6000;
+
+/**
+ * Full-width hero with auto-advancing photos (crossfade).
+ * Only the first photo loads with the page; the others load after it, so Lighthouse stays green.
+ * Pauses on hover/focus and when the visitor prefers reduced motion.
+ */
+/**
+ * aspect (width / height of the hero photos): from tablet width up the photo fills the screen down to the
+ * bottom, cropping at most about a fifth of its width (around desktopPosition); the search sits inside it.
+ * On phones the photo is cropped around `position` and the text sits below it.
+ */
+export function HeroSlider({ slides, children, aspect }: { slides: HeroSlide[]; children: ReactNode; aspect?: number }) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [loadRest, setLoadRest] = useState(false);
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    const t = window.setTimeout(() => setLoadRest(true), 1500);
+    return () => {
+      mq.removeEventListener("change", update);
+      window.clearTimeout(t);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (slides.length < 2 || paused || reduced || !loadRest) return;
+    const t = window.setInterval(() => setIndex((i) => (i + 1) % slides.length), INTERVAL);
+    return () => window.clearInterval(t);
+  }, [slides.length, paused, reduced, loadRest]);
+
+  const current = slides[index];
+
+  const controls = slides.length > 1 ? (
+
+          <div className="mt-6 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-1.5" role="group" aria-label="Bild auswählen">
+              {slides.map((s, i) => (
+                <button
+                  key={s.src}
+                  type="button"
+                  onClick={() => setIndex(i)}
+                  aria-label={`Bild ${i + 1} von ${slides.length}`}
+                  aria-current={i === index}
+                  className="group grid h-6 place-items-center"
+                >
+                  <span className={`block h-1 rounded-full transition-all duration-300 ${i === index ? "w-8 bg-white" : "w-4 bg-white/40 group-hover:bg-white/70"}`} />
+                </button>
+              ))}
+            </div>
+            {current?.caption &&
+              (current.href ? (
+                <Link href={current.href} className="truncate text-xs font-medium text-white/85 underline-offset-4 hover:text-white hover:underline">
+                  {current.caption}
+                </Link>
+              ) : (
+                <span className="truncate text-xs text-white/80">{current.caption}</span>
+              ))}
+          </div>
+        
+  ) : null;
+
+  if (aspect) {
+    return (
+      <section
+        aria-roledescription="Karussell"
+        aria-label="Fahrzeuge im Überblick"
+        className="relative isolate bg-deep text-white md:bg-transparent md:bg-none"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={() => setPaused(false)}
+      >
+        <div
+          className="relative aspect-[6/5] w-full overflow-hidden sm:aspect-[16/10] md:aspect-auto md:h-[min(100svh,var(--hero-max))] md:min-h-[480px]"
+          // Fill the screen down to the bottom, but never crop away more than about a fifth of the photo's width.
+          style={{ "--hero-max": `${(128 / aspect).toFixed(2)}vw` } as CSSProperties}
+        >
+          {slides.map((s, i) => (
+            <div
+              key={s.src}
+              className={`absolute inset-0 transition-opacity duration-[1200ms] ease-out ${i === index ? "opacity-100" : "opacity-0"}`}
+              aria-hidden={i !== index}
+            >
+              {(i === 0 || loadRest) && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={s.src}
+                  alt={i === index ? s.alt : ""}
+                  style={{ "--pos": s.position ?? "center", "--dpos": s.desktopPosition ?? "center" } as CSSProperties}
+                  className="h-full w-full object-cover object-[var(--pos)] md:object-[var(--dpos)]"
+                  loading={i === 0 ? "eager" : "lazy"}
+                  fetchPriority={i === 0 ? "high" : "low"}
+                  decoding="async"
+                />
+              )}
+            </div>
+          ))}
+          {/* keeps the see-through menu bar and the search readable */}
+          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/40 to-transparent" aria-hidden />
+          <div className="absolute inset-x-0 bottom-0 hidden h-1/3 bg-gradient-to-t from-[#1f2933]/55 to-transparent md:block" aria-hidden />
+        </div>
+
+        <div className="container-page relative z-10 w-full py-7 md:absolute md:inset-x-0 md:bottom-0 md:py-0 md:pb-10">
+          {children}
+          {controls}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section
+      aria-roledescription="Karussell"
+      aria-label="Fahrzeuge im Überblick"
+      className="relative isolate flex min-h-[600px] items-end overflow-hidden bg-deep text-white md:h-[100svh] md:max-h-[920px] md:min-h-[640px]"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+    >
+      <div className="absolute inset-0 -z-10" aria-hidden={slides.length === 0}>
+        {slides.map((s, i) => (
+          <div
+            key={s.src}
+            className={`absolute inset-0 transition-opacity duration-[1200ms] ease-out ${i === index ? "opacity-100" : "opacity-0"}`}
+            aria-hidden={i !== index}
+          >
+            {(i === 0 || loadRest) && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={s.src}
+                alt={i === index ? s.alt : ""}
+                style={s.position ? { objectPosition: s.position } : undefined}
+                className={`h-full w-full object-cover ${i === index && !reduced ? "animate-[heroZoom_9s_ease-out_both]" : ""}`}
+                loading={i === 0 ? "eager" : "lazy"}
+                fetchPriority={i === 0 ? "high" : "low"}
+                decoding="async"
+              />
+            )}
+          </div>
+        ))}
+        {slides.length === 0 && (
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_0%,rgb(255_255_255/0.14),transparent_55%),radial-gradient(ellipse_at_0%_100%,rgb(232_115_26/0.18),transparent_45%)]" />
+        )}
+        {/* legibility overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#1f2933]/90 via-[#1f2933]/45 to-[#1f2933]/15" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#1f2933]/60 via-transparent to-transparent" />
+      </div>
+
+      <div className="container-page relative w-full pb-8 pt-28 md:pb-12">
+        {children}
+
+        {controls}
+      </div>
+    </section>
+  );
+}
