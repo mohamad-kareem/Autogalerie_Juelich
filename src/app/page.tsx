@@ -18,7 +18,7 @@ const reasons = [
 
 export default async function HomePage() {
   const { cars } = await getStockSummaries();
-  const featured = cars.slice(0, 8);
+  const featured = cars.slice(0, 3);
   const searchOptions = cars.map((c) => ({ make: c.make, model: c.model, price: c.price }));
 
   const slides: HeroSlide[] = heroImages.length
@@ -55,7 +55,7 @@ export default async function HomePage() {
             title="Neu im Bestand"
             action={<SectionLink href="/fahrzeuge">Alle {cars.length} Fahrzeuge ansehen</SectionLink>}
           />
-          <ul className="mt-8 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-8 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((car) => (
               <li key={car.id}>
                 <CarCard car={car} />

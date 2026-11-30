@@ -122,9 +122,25 @@ export function HeroSlider({ slides, children, aspect }: { slides: HeroSlide[]; 
           <div className="absolute inset-x-0 bottom-0 hidden h-1/3 bg-gradient-to-t from-[#1f2933]/55 to-transparent md:block" aria-hidden />
         </div>
 
-        <div className="container-page relative z-10 w-full py-7 md:absolute md:inset-x-0 md:bottom-0 md:py-0 md:pb-10">
-          {children}
-          {controls}
+        <div className="relative overflow-hidden md:static md:overflow-visible">
+          {/* phones: blurred mirror image of the photo behind the search (frosted glass look) */}
+          {current && (
+            <div className="absolute inset-0 md:hidden" aria-hidden>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={current.src}
+                alt=""
+                className="h-full w-full scale-[1.15] scale-y-[-1.15] object-cover object-[center_75%] blur-xl saturate-[1.4]"
+                decoding="async"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#1f2933]/15 via-[#1f2933]/35 to-[#1f2933]/70" />
+              <div className="absolute inset-0 bg-[linear-gradient(160deg,rgb(255_255_255/0.18),transparent_45%)]" />
+            </div>
+          )}
+          <div className="container-page relative z-10 w-full py-7 md:absolute md:inset-x-0 md:bottom-0 md:py-0 md:pb-10">
+            {children}
+            {controls}
+          </div>
         </div>
       </section>
     );
