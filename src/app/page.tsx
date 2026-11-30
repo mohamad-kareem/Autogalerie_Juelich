@@ -36,13 +36,13 @@ export default async function HomePage() {
   return (
     <>
       <HeroSlider slides={slides} aspect={heroImages.length ? heroAspect : undefined}>
-        <h1 className={`${heroImages.length && heroTextInImage ? "md:sr-only " : ""}wide max-w-3xl text-[2rem] leading-[1.08] text-white sm:text-[2.6rem] lg:text-[3.4rem]`}>
+        <h1 className={`${heroImages.length && heroTextInImage ? "sr-only " : ""}wide max-w-3xl text-[2rem] leading-[1.08] text-white sm:text-[2.6rem] lg:text-[3.4rem]`}>
           Gebrauchtwagen in Jülich, ehrlich verkauft.
         </h1>
-        <p className={`${heroImages.length && heroTextInImage ? "md:hidden " : ""}mt-3 max-w-lg text-[0.95rem] text-white/80 md:text-base`}>
+        <p className={`${heroImages.length && heroTextInImage ? "hidden " : ""}mt-3 max-w-lg text-[0.95rem] text-white/80 md:text-base`}>
           {cars.length} geprüfte Fahrzeuge an der Alten Dürener Straße. Finanzierung und Inzahlungnahme aus einer Hand.
         </p>
-        <div className={`${heroImages.length && heroTextInImage ? "md:mt-0 " : ""}mt-7 max-w-4xl`}>
+        <div className={`${heroImages.length && heroTextInImage ? "mt-0" : "mt-7"} max-w-4xl`}>
           <QuickSearch options={searchOptions} />
         </div>
       </HeroSlider>
