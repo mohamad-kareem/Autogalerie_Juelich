@@ -119,15 +119,17 @@ export function HeroSlider({ slides, children, aspect }: { slides: HeroSlide[]; 
               )}
               {s.overlay && (
                 <div
-                  className="pointer-events-none absolute left-[6%] top-[24%] hidden text-white [text-shadow:0_2px_14px_rgb(0_0_0/0.55)] md:block"
+                  className="pointer-events-none absolute inset-x-0 top-[24%] hidden text-white [text-shadow:0_2px_14px_rgb(0_0_0/0.55)] md:block"
                   aria-hidden
                   style={{ fontFamily: "var(--font-didot), Didot, 'Bodoni 72', serif" }}
                 >
+                  <div className="container-page">
                   <p className="text-[clamp(1.7rem,4.2vw,4.6rem)] leading-none">{s.overlay.title}</p>
                   {s.overlay.subtitle && (
                     <p className="mt-[0.5em] font-sans text-[clamp(0.6rem,1.05vw,1.15rem)] uppercase tracking-[0.55em]">{s.overlay.subtitle}</p>
                   )}
                   {s.overlay.tagline && <p className="mt-[0.35em] text-[clamp(0.95rem,2vw,2.2rem)] italic text-white/95">{s.overlay.tagline}</p>}
+                  </div>
                 </div>
               )}
             </div>
