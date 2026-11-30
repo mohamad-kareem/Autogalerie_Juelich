@@ -107,6 +107,15 @@
   }
 }
 
+@keyframes heroDrift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+
 @keyframes heroZoom {
   from {
     transform: scale(1.06);

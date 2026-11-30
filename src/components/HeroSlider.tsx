@@ -109,7 +109,7 @@ export function HeroSlider({ slides, children, aspect }: { slides: HeroSlide[]; 
                   src={s.src}
                   alt={i === index ? s.alt : ""}
                   style={{ "--pos": s.position ?? "center", "--dpos": s.desktopPosition ?? "center" } as CSSProperties}
-                  className="h-full w-full object-cover object-[var(--pos)] md:object-[var(--dpos)]"
+                  className={`h-full w-full origin-[var(--pos)] object-cover object-[var(--pos)] md:origin-[var(--dpos)] md:object-[var(--dpos)] ${i === index && !reduced ? "animate-[heroDrift_16s_ease-in-out_infinite_alternate]" : ""}`}
                   loading={i === 0 ? "eager" : "lazy"}
                   fetchPriority={i === 0 ? "high" : "low"}
                   decoding="async"
