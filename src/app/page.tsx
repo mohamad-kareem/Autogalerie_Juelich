@@ -21,17 +21,19 @@ export default async function HomePage() {
   const featured = cars.slice(0, 8);
   const searchOptions = cars.map((c) => ({ make: c.make, model: c.model, price: c.price }));
 
-  const slides: HeroSlide[] = heroImages.length
-    ? heroImages.map((h) => ({ src: h.src, alt: h.alt, position: h.position, desktopPosition: h.desktopPosition }))
-    : cars
-        .filter((c) => c.image)
-        .slice(0, 5)
-        .map((c) => ({
-          src: carImage(c.image, 1600),
-          alt: `${c.title}, Außenansicht`,
-          caption: `${c.make} ${c.model}, ${formatPrice(c.price)}`,
-          href: `/fahrzeuge/${c.slug}`,
-        }));
+  // Own banner(s) first, then the current stock, so the hero keeps moving.
+  const slides: HeroSlide[] = [
+    ...heroImages.map((h) => ({ src: h.src, alt: h.alt, position: h.position, desktopPosition: h.desktopPosition })),
+    ...cars
+      .filter((c) => c.image)
+      .slice(0, heroImages.length ? 4 : 5)
+      .map((c) => ({
+        src: carImage(c.image, 1600),
+        alt: `${c.title}, Außenansicht`,
+        caption: `${c.make} ${c.model}, ${formatPrice(c.price)}`,
+        href: `/fahrzeuge/${c.slug}`,
+      })),
+  ];
 
   return (
     <>
