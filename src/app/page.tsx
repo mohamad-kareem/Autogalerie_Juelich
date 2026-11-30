@@ -23,7 +23,7 @@ export default async function HomePage() {
   const searchOptions = cars.map((c) => ({ make: c.make, model: c.model, price: c.price }));
 
   const slides: HeroSlide[] = heroImages.length
-    ? heroImages.map((h) => ({ src: h.src, alt: h.alt, position: h.position, desktopPosition: h.desktopPosition }))
+    ? heroImages.map((h) => ({ src: h.src, alt: h.alt, position: h.position, desktopPosition: h.desktopPosition, overlay: h.overlay }))
     : cars
         .filter((c) => c.image)
         .slice(0, 5)

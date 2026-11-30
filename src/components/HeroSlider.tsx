@@ -12,6 +12,8 @@ export type HeroSlide = {
   position?: string;
   /** focus point on desktop, e.g. "18% center" (keeps text in the photo on the left visible) */
   desktopPosition?: string;
+  /** small text drawn over the photo (for photos without their own text) */
+  overlay?: { title: string; subtitle?: string; tagline?: string };
 };
 
 const INTERVAL = 6000;
@@ -114,6 +116,19 @@ export function HeroSlider({ slides, children, aspect }: { slides: HeroSlide[]; 
                   fetchPriority={i === 0 ? "high" : "low"}
                   decoding="async"
                 />
+              )}
+              {s.overlay && (
+                <div
+                  className="pointer-events-none absolute left-[6%] top-[24%] hidden text-white [text-shadow:0_2px_14px_rgb(0_0_0/0.55)] md:block"
+                  aria-hidden
+                  style={{ fontFamily: "var(--font-didot), Didot, 'Bodoni 72', serif" }}
+                >
+                  <p className="text-[clamp(1.7rem,4.2vw,4.6rem)] leading-none">{s.overlay.title}</p>
+                  {s.overlay.subtitle && (
+                    <p className="mt-[0.5em] font-sans text-[clamp(0.6rem,1.05vw,1.15rem)] uppercase tracking-[0.55em]">{s.overlay.subtitle}</p>
+                  )}
+                  {s.overlay.tagline && <p className="mt-[0.35em] text-[clamp(0.95rem,2vw,2.2rem)] italic text-white/95">{s.overlay.tagline}</p>}
+                </div>
               )}
             </div>
           ))}
