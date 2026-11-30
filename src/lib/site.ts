@@ -45,7 +45,7 @@ export const heroImages: {
   desktopPosition?: string;
   overlay?: { title: string; subtitle?: string; tagline?: string };
 }[] = [
-  { src: "/hero/hero-volvo.jpg", alt: "Schwarzer Volvo V40 an der Uferpromenade", position: "62% center", desktopPosition: "center", overlay: { title: "Autogalerie Jülich", subtitle: "Gebrauchtwagen", tagline: "Geprüfte Qualität. Faire Preise." } },
+  { src: "/hero/hero-volvo.jpg", alt: "Schwarzer Volvo V40 an der Uferpromenade", position: "62% center", desktopPosition: "center", overlay: { title: "Einsteigen und losfahren", subtitle: "Gebrauchtwagen", tagline: "Geprüfte Qualität. Faire Preise." } },
   { src: "/hero/hero-1.jpg", alt: "Weißer Dacia Sandero vor herbstlichen Bäumen", position: "62% center", desktopPosition: "18% center" },
 ];
 
