@@ -39,6 +39,7 @@ export const heroAspect: number | undefined = 2010 / 782;
 export const heroTextInImage = true;
 
 export const heroImages: { src: string; alt: string; position?: string; desktopPosition?: string }[] = [
+  { src: "/hero/hero-volvo.jpg", alt: "Schwarzer Volvo V40 an der Uferpromenade", position: "62% center", desktopPosition: "center" },
   { src: "/hero/hero-1.jpg", alt: "Weißer Dacia Sandero vor herbstlichen Bäumen", position: "62% center", desktopPosition: "18% center" },
 ];
 
