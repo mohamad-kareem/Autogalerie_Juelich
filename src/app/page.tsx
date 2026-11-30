@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { CarCard } from "@/components/CarCard";
+import { FeaturedRotator } from "@/components/FeaturedRotator";
 import { HeroSlider, type HeroSlide } from "@/components/HeroSlider";
 import { QuickSearch } from "@/components/QuickSearch";
 import { Reviews } from "@/components/Reviews";
@@ -18,7 +19,7 @@ const reasons = [
 
 export default async function HomePage() {
   const { cars } = await getStockSummaries();
-  const featured = cars.slice(0, 3);
+  const featured = cars.slice(0, 12);
   const searchOptions = cars.map((c) => ({ make: c.make, model: c.model, price: c.price }));
 
   const slides: HeroSlide[] = heroImages.length
@@ -55,13 +56,7 @@ export default async function HomePage() {
             title="Neu im Bestand"
             action={<SectionLink href="/fahrzeuge">Alle {cars.length} Fahrzeuge ansehen</SectionLink>}
           />
-          <ul className="mt-8 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((car) => (
-              <li key={car.id}>
-                <CarCard car={car} />
-              </li>
-            ))}
-          </ul>
+          <FeaturedRotator items={featured.map((car) => ({ key: car.id, node: <CarCard car={car} /> }))} />
         </div>
       </section>
 
