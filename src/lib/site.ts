@@ -33,12 +33,13 @@ export const site = {
  * Width / height of the hero photos. When set, the whole photo is shown uncropped on desktop
  * (use it for photos with text in them). Set to undefined for normal photos (full screen).
  */
-export const heroAspect: number | undefined = undefined;
+export const heroAspect: number | undefined = 2010 / 782;
 
 /** true when the hero photo already contains its own headline: ours then only stays for screen readers on desktop. */
-export const heroTextInImage = false;
+export const heroTextInImage = true;
 
 export const heroImages: { src: string; alt: string; position?: string; desktopPosition?: string }[] = [
+  { src: "/hero/hero-1.jpg", alt: "Weißer Dacia Sandero vor herbstlichen Bäumen", position: "62% center", desktopPosition: "18% center" },
 ];
 
 export const serviceLinks = [
