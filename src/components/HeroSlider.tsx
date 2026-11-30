@@ -86,16 +86,16 @@ export function HeroSlider({ slides, children, aspect }: { slides: HeroSlide[]; 
       <section
         aria-roledescription="Karussell"
         aria-label="Fahrzeuge im Überblick"
-        className="relative isolate bg-deep pt-14 text-white md:bg-transparent md:bg-none md:pt-0"
+        className="relative isolate bg-deep text-white md:bg-transparent md:bg-none"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onFocusCapture={() => setPaused(true)}
         onBlurCapture={() => setPaused(false)}
       >
         <div
-          className="relative aspect-[var(--hero-ar)] w-full overflow-hidden md:aspect-auto md:h-[min(100svh,var(--hero-max))] md:min-h-[480px]"
+          className="relative aspect-[6/5] w-full overflow-hidden sm:aspect-[16/10] md:aspect-auto md:h-[min(100svh,var(--hero-max))] md:min-h-[480px]"
           // Fill the screen down to the bottom, but never crop away more than about a fifth of the photo's width.
-          style={{ "--hero-max": `${(128 / aspect).toFixed(2)}vw`, "--hero-ar": String(aspect) } as CSSProperties}
+          style={{ "--hero-max": `${(128 / aspect).toFixed(2)}vw` } as CSSProperties}
         >
           {slides.map((s, i) => (
             <div
