@@ -94,8 +94,8 @@ export function HeroSlider({ slides, children, aspect }: { slides: HeroSlide[]; 
       >
         <div
           className="relative aspect-[6/5] w-full overflow-hidden sm:aspect-[16/10] md:aspect-auto md:h-[min(100svh,var(--hero-max))] md:min-h-[480px]"
-          // Fill the screen down to the bottom, but never taller than the photo itself, so nothing is cut off at the sides.
-          style={{ "--hero-max": `${(100 / aspect).toFixed(2)}vw` } as CSSProperties}
+          // Fill the screen down to the bottom, but never crop away more than about a fifth of the photo's width.
+          style={{ "--hero-max": `${(128 / aspect).toFixed(2)}vw` } as CSSProperties}
         >
           {slides.map((s, i) => (
             <div
@@ -109,7 +109,7 @@ export function HeroSlider({ slides, children, aspect }: { slides: HeroSlide[]; 
                   src={s.src}
                   alt={i === index ? s.alt : ""}
                   style={{ "--pos": s.position ?? "center", "--dpos": s.desktopPosition ?? "center" } as CSSProperties}
-                  className={`h-full w-full origin-[var(--pos)] object-cover object-[var(--pos)] md:origin-[var(--dpos)] md:object-[var(--dpos)] ${i === index && !reduced ? "animate-[heroDrift_20s_ease-in-out_infinite_alternate]" : ""}`}
+                  className={`h-full w-full origin-[var(--pos)] object-cover object-[var(--pos)] md:origin-[var(--dpos)] md:object-[var(--dpos)] ${i === index && !reduced ? "animate-[heroDrift_16s_ease-in-out_infinite_alternate]" : ""}`}
                   loading={i === 0 ? "eager" : "lazy"}
                   fetchPriority={i === 0 ? "high" : "low"}
                   decoding="async"
