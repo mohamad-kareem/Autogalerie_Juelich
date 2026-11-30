@@ -64,7 +64,7 @@ export function Header() {
         <a href="#inhalt" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-ink">
           Zum Inhalt springen
         </a>
-        <div className={`container-page flex items-center justify-between transition-[height] duration-300 ${transparent ? "h-16 md:h-20" : "h-14 md:h-16"}`}>
+        <div className={`container-page flex items-center justify-between transition-[height] duration-300 ${transparent ? "h-[4.5rem] md:h-24" : "h-16 md:h-[4.5rem]"}`}>
           <Link href="/" className="rounded-sm">
             <Logo />
             <span className="sr-only"> – Startseite</span>
@@ -141,7 +141,7 @@ export function Header() {
           </div>
         </div>
 
-        <div id="mobile-menu" hidden={!open} className="fixed inset-x-0 bottom-0 top-14 z-40 overflow-y-auto bg-deep md:hidden">
+        <div id="mobile-menu" hidden={!open} className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto bg-deep md:hidden">
           <nav aria-label="Mobile Navigation" className="container-page flex flex-col py-4">
             {[{ href: "/", label: "Startseite" }, { href: "/fahrzeuge", label: "Fahrzeuge" }, ...serviceLinks, { href: "/ankauf", label: "Wir kaufen Ihr Auto" }, { href: "/kontakt", label: "Kontakt" }].map((item) => (
               <Link key={item.href} href={item.href} className="border-b border-white/10 py-3.5 text-sm uppercase tracking-[0.14em] text-white/85 transition-colors hover:text-accent">
@@ -154,7 +154,7 @@ export function Header() {
           </nav>
         </div>
       </header>
-      {!isHome && <div aria-hidden="true" className="h-14 md:h-16" />}
+      {!isHome && <div aria-hidden="true" className="h-16 md:h-[4.5rem]" />}
     </>
   );
 }
