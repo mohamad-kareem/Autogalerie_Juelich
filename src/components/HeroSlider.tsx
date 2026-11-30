@@ -86,6 +86,7 @@ export function HeroSlider({ slides, children, aspect }: { slides: HeroSlide[]; 
   if (aspect) {
     return (
       <section
+        id="hero-top"
         aria-roledescription="Karussell"
         aria-label="Fahrzeuge im Überblick"
         className="relative isolate bg-deep text-white md:bg-transparent md:bg-none"
@@ -165,7 +166,8 @@ export function HeroSlider({ slides, children, aspect }: { slides: HeroSlide[]; 
 
   return (
     <section
-      aria-roledescription="Karussell"
+      id="hero-top"
+        aria-roledescription="Karussell"
       aria-label="Fahrzeuge im Überblick"
       className="relative isolate flex min-h-[600px] items-end overflow-hidden bg-deep text-white md:h-[100svh] md:max-h-[920px] md:min-h-[640px]"
       onMouseEnter={() => setPaused(true)}

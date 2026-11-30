@@ -9,7 +9,6 @@ import { Logo } from "./Logo";
 
 export function Header() {
   const pathname = usePathname();
-  const isHome = pathname === "/";
   const [open, setOpen] = useState(false);
   const [service, setService] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -47,7 +46,9 @@ export function Header() {
     };
   }, [open]);
 
-  const transparent = isHome && !scrolled && !open;
+  // "atTop": see-through over the photo. Only takes effect on pages with a hero photo (CSS in globals.css,
+  // body:has(#hero-top)), so it does not depend on the URL and is right in the very first HTML.
+  const atTop = !scrolled && !open;
   const serviceActive = serviceLinks.some((s) => pathname.startsWith(s.href));
   const linkCls = (active: boolean) =>
     `relative inline-flex items-center gap-1.5 py-2 text-[0.9rem] font-normal uppercase tracking-[0.16em] transition-colors hover:text-accent ${
@@ -57,14 +58,13 @@ export function Header() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-40 text-white transition-[background-color,box-shadow] duration-300 ${
-          transparent ? "bg-gradient-to-b from-black/45 to-transparent" : "bg-deep shadow-[0_1px_0_rgb(255_255_255/0.06)]"
-        }`}
+        data-top={atTop ? "true" : undefined}
+        className="site-header fixed inset-x-0 top-0 z-40 bg-deep text-white shadow-[0_1px_0_rgb(255_255_255/0.06)] transition-[background-color,box-shadow] duration-300"
       >
         <a href="#inhalt" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-ink">
           Zum Inhalt springen
         </a>
-        <div className={`container-page flex items-center justify-between transition-[height] duration-300 ${transparent ? "h-20 md:h-28" : "h-[4.5rem] md:h-20"}`}>
+        <div className="site-header-bar container-page flex h-[4.5rem] items-center justify-between transition-[height] duration-300 md:h-20">
           <Link href="/" className="rounded-sm">
             <Logo className="origin-left scale-[1.08] md:scale-[1.15]" />
             <span className="sr-only"> – Startseite</span>
@@ -154,7 +154,7 @@ export function Header() {
           </nav>
         </div>
       </header>
-      {!isHome && <div aria-hidden="true" className="h-[4.5rem] md:h-20" />}
+      <div aria-hidden="true" className="site-header-spacer h-[4.5rem] md:h-20" />
     </>
   );
 }

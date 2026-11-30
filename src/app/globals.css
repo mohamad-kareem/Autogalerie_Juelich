@@ -175,3 +175,22 @@
 @supports not selector(::-webkit-scrollbar) {
   html, * { scrollbar-width: thin; scrollbar-color: rgb(70 75 94 / 0.45) transparent; }
 }
+
+/* Pages with a hero photo (Startseite): the menu bar sits see-through and taller over the photo while at the top,
+   and the spacer under the fixed bar is not needed. Done in CSS so it is correct in the first HTML on every host. */
+body:has(#hero-top) .site-header-spacer {
+  display: none;
+}
+body:has(#hero-top) .site-header[data-top="true"] {
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, rgb(0 0 0 / 0.45), transparent);
+  box-shadow: none;
+}
+body:has(#hero-top) .site-header[data-top="true"] .site-header-bar {
+  height: 5rem;
+}
+@media (min-width: 48rem) {
+  body:has(#hero-top) .site-header[data-top="true"] .site-header-bar {
+    height: 7rem;
+  }
+}
