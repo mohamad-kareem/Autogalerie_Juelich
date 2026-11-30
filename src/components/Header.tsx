@@ -50,7 +50,7 @@ export function Header() {
   const transparent = isHome && !scrolled && !open;
   const serviceActive = serviceLinks.some((s) => pathname.startsWith(s.href));
   const linkCls = (active: boolean) =>
-    `relative inline-flex items-center gap-1.5 py-2 text-[0.85rem] font-normal uppercase tracking-[0.16em] transition-colors hover:text-accent ${
+    `relative inline-flex items-center gap-1.5 py-2 text-[0.9rem] font-normal uppercase tracking-[0.16em] transition-colors hover:text-accent ${
       active ? "text-white" : "text-white/80"
     }`;
 
@@ -64,9 +64,9 @@ export function Header() {
         <a href="#inhalt" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-ink">
           Zum Inhalt springen
         </a>
-        <div className={`container-page flex items-center justify-between transition-[height] duration-300 ${transparent ? "h-[4.5rem] md:h-24" : "h-16 md:h-[4.5rem]"}`}>
+        <div className={`container-page flex items-center justify-between transition-[height] duration-300 ${transparent ? "h-20 md:h-28" : "h-[4.5rem] md:h-20"}`}>
           <Link href="/" className="rounded-sm">
-            <Logo />
+            <Logo className="origin-left scale-[1.08] md:scale-[1.15]" />
             <span className="sr-only"> – Startseite</span>
           </Link>
 
@@ -118,7 +118,7 @@ export function Header() {
             <span className="ml-8 h-6 border-l border-white/25" aria-hidden="true" />
             <Link
               href="/kontakt?anliegen=Probefahrt#nachricht"
-              className="ml-8 inline-flex h-9 items-center rounded-[3px] bg-accent px-4 text-[0.82rem] font-medium tracking-[0.02em] text-white transition-colors hover:bg-accent-hover"
+              className="ml-8 inline-flex h-10 items-center rounded-[3px] bg-accent px-5 text-[0.88rem] font-medium tracking-[0.02em] text-white transition-colors hover:bg-accent-hover"
             >
               Probefahrt
             </Link>
@@ -141,7 +141,7 @@ export function Header() {
           </div>
         </div>
 
-        <div id="mobile-menu" hidden={!open} className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto bg-deep md:hidden">
+        <div id="mobile-menu" hidden={!open} className="fixed inset-x-0 bottom-0 top-[4.5rem] z-40 overflow-y-auto bg-deep md:hidden">
           <nav aria-label="Mobile Navigation" className="container-page flex flex-col py-4">
             {[{ href: "/", label: "Startseite" }, { href: "/fahrzeuge", label: "Fahrzeuge" }, ...serviceLinks, { href: "/ankauf", label: "Wir kaufen Ihr Auto" }, { href: "/kontakt", label: "Kontakt" }].map((item) => (
               <Link key={item.href} href={item.href} className="border-b border-white/10 py-3.5 text-sm uppercase tracking-[0.14em] text-white/85 transition-colors hover:text-accent">
@@ -154,7 +154,7 @@ export function Header() {
           </nav>
         </div>
       </header>
-      {!isHome && <div aria-hidden="true" className="h-16 md:h-[4.5rem]" />}
+      {!isHome && <div aria-hidden="true" className="h-[4.5rem] md:h-20" />}
     </>
   );
 }
