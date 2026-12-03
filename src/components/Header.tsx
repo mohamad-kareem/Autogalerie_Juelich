@@ -12,6 +12,9 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [service, setService] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // null: let the CSS decide (first HTML). After that: is a hero photo actually visible on this page?
+  // (Next keeps the previous page in the DOM, hidden, so "exists" is not enough.)
+  const [hero, setHero] = useState<boolean | null>(null);
   const [lastPath, setLastPath] = useState(pathname);
   const serviceRef = useRef<HTMLLIElement>(null);
   if (pathname !== lastPath) {
@@ -19,6 +22,20 @@ export function Header() {
     setOpen(false);
     setService(false);
   }
+
+  useEffect(() => {
+    const check = () => {
+      const visible = [...document.querySelectorAll<HTMLElement>("#hero-top")].some((el) => el.getClientRects().length > 0);
+      setHero(visible);
+    };
+    check();
+    const raf = requestAnimationFrame(check);
+    const t = window.setTimeout(check, 300);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(t);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -59,6 +76,7 @@ export function Header() {
     <>
       <header
         data-top={atTop ? "true" : undefined}
+        data-hero={hero === null ? undefined : String(hero)}
         className="site-header fixed inset-x-0 top-0 z-40 bg-deep text-white shadow-[0_1px_0_rgb(255_255_255/0.06)] transition-[background-color,box-shadow] duration-300"
       >
         <a href="#inhalt" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-ink">
@@ -154,7 +172,7 @@ export function Header() {
           </nav>
         </div>
       </header>
-      <div aria-hidden="true" className="site-header-spacer h-[4.5rem] md:h-20" />
+      <div aria-hidden="true" data-hero={hero === null ? undefined : String(hero)} className="site-header-spacer h-[4.5rem] md:h-20" />
     </>
   );
 }
