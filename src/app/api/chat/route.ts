@@ -25,10 +25,13 @@ function parseMessages(raw: unknown): Msg[] | null {
 
 export async function POST(req: Request) {
   // 15 messages per 10 minutes and 60 per day per visitor.
+  const t0 = Date.now();
   const blocked = await guard(req, "chat", 15, 600);
   if (blocked) return blocked;
   const daily = await rateLimit("chat-day", clientIp(req), 60, 86_400);
   if (!daily.ok) return json({ ok: false, error: "Das Tageslimit für den Chat ist erreicht. Rufen Sie uns gern an." }, 429);
+
+  const tGuard = Date.now() - t0;
 
   const key = process.env.GEMINI_API_KEY;
   if (!key) return json({ ok: false, error: `Der Chat ist gerade nicht verfügbar. Rufen Sie uns gern an: ${site.phone}` }, 503);
@@ -46,48 +49,76 @@ export async function POST(req: Request) {
     return json({ ok: false, error: `Bitte maximal ${MAX_MESSAGE} Zeichen pro Nachricht.` }, 400);
   }
 
+  const tPrep = Date.now();
   const system = await chatSystemPrompt();
+  const prepMs = Date.now() - tPrep;
   const contents = messages.map((m) => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.text }] }));
   const models = [process.env.GEMINI_MODEL || "gemini-3.8-flash", process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite"].filter(
     (m, i, all): m is string => !!m && all.indexOf(m) === i,
   );
 
-  const call = (model: string) =>
-    fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents,
-        generationConfig: {
-          temperature: 0.4,
-          // Thinking tokens count towards this limit, so leave room beyond the short answer.
-          maxOutputTokens: 2048,
-          // Short customer answers need little reasoning: keep it fast and cheap.
-          thinkingConfig: model.startsWith("gemini-2.5") ? { thinkingBudget: 0 } : { thinkingLevel: "low" },
-        },
-      }),
-      signal: AbortSignal.timeout(45_000),
-    }).catch((err) => {
-      console.error(`Gemini (${model}):`, err);
+  // One request to Gemini. Gives up if no answer has started after `headerMs`, so a slow or overloaded
+  // model never keeps the visitor waiting: we move on to the next one instead.
+  const call = async (model: string, thinkingLevel: "minimal" | "low", headerMs: number) => {
+    const ctrl = new AbortController();
+    let timer = setTimeout(() => ctrl.abort(), headerMs);
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents,
+          generationConfig: {
+            temperature: 0.4,
+            // Thinking tokens count towards this limit, so leave room beyond the short answer.
+            maxOutputTokens: 2048,
+            // Short customer answers need next to no reasoning: keep it fast and cheap.
+            thinkingConfig: model.startsWith("gemini-2.5") ? { thinkingBudget: 0 } : { thinkingLevel },
+          },
+        }),
+        signal: ctrl.signal,
+      });
+      clearTimeout(timer);
+      timer = setTimeout(() => ctrl.abort(), 45_000); // whole answer
+      return res;
+    } catch (err) {
+      clearTimeout(timer);
+      console.error(`Gemini (${model}):`, ctrl.signal.aborted ? `no answer within ${headerMs} ms` : err);
       return null;
-    });
+    }
+  };
 
-  // Busy (429/503) or unreachable: retry twice with a short backoff, then try the fallback model.
+  // Main model once (max. 6 s to start answering), then the fast fallback model, twice if needed.
+  const fallback = models[1] ?? models[0];
+  const plan: { model: string; headerMs: number }[] = [
+    { model: models[0], headerMs: 6_000 },
+    { model: fallback, headerMs: 9_000 },
+    { model: fallback, headerMs: 12_000 },
+  ];
+  const tStart = Date.now();
   let upstream: Response | null = null;
   let busy = false;
-  attempts: for (const model of models) {
-    for (let attempt = 0; attempt < 3; attempt++) {
-      if (attempt > 0) await new Promise((r) => setTimeout(r, attempt * 800 + Math.random() * 300));
-      upstream = await call(model);
-      if (upstream?.ok && upstream.body) break attempts;
-      const status = upstream?.status ?? 0;
-      if (upstream) console.error(`Gemini (${model}):`, status, await upstream.text().catch(() => ""));
-      busy = !upstream || status === 429 || status === 503 || status >= 500;
-      upstream = null;
-      if (!busy) break; // e.g. 400/404: retrying the same model won't help
+  let used = "";
+  let tries = 0;
+  for (const step of plan) {
+    tries++;
+    let res = await call(step.model, "minimal", step.headerMs);
+    // A model that does not know "minimal" answers 400: ask again with "low".
+    if (res && res.status === 400) {
+      console.error(`Gemini (${step.model}): 400`, await res.text().catch(() => ""));
+      res = await call(step.model, "low", step.headerMs);
     }
+    if (res?.ok && res.body) {
+      upstream = res;
+      used = step.model;
+      break;
+    }
+    const status = res?.status ?? 0;
+    if (res) console.error(`Gemini (${step.model}):`, status, await res.text().catch(() => ""));
+    busy = !res || status === 429 || status === 503 || status >= 500;
   }
+  const llmMs = Date.now() - tStart;
 
   if (!upstream?.body) {
     return json(
@@ -130,6 +161,12 @@ export async function POST(req: Request) {
   );
 
   return new Response(stream, {
-    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      // timing only (no secrets): helps to see where a slow answer comes from
+      "Server-Timing": `guard;dur=${tGuard}, prep;dur=${prepMs}, llm;dur=${llmMs};desc="${used.replace(/[^\w.-]/g, "")} try ${tries}"`,
+    },
   });
 }
