@@ -89,29 +89,31 @@ export async function POST(req: Request) {
     }
   };
 
-  // Main model once (max. 6 s to start answering), then the fast fallback model, twice if needed.
-  const fallback = models[1] ?? models[0];
+  // The fast model answers first (measured live: the bigger one often needs far longer than 6 s to start).
+  // If it fails or stalls, the bigger model gets a turn, then the fast one once more.
+  const fast = models[1] ?? models[0];
   const plan: { model: string; headerMs: number }[] = [
-    { model: models[0], headerMs: 6_000 },
-    { model: fallback, headerMs: 9_000 },
-    { model: fallback, headerMs: 12_000 },
+    { model: fast, headerMs: 8_000 },
+    { model: models[0], headerMs: 10_000 },
+    { model: fast, headerMs: 12_000 },
   ];
+  const trace: string[] = [];
   const tStart = Date.now();
   let upstream: Response | null = null;
   let busy = false;
-  let used = "";
-  let tries = 0;
   for (const step of plan) {
-    tries++;
+    let t = Date.now();
     let res = await call(step.model, "minimal", step.headerMs);
+    trace.push(`${step.model}/minimal/${res?.status ?? "timeout"}/${Date.now() - t}`);
     // A model that does not know "minimal" answers 400: ask again with "low".
     if (res && res.status === 400) {
       console.error(`Gemini (${step.model}): 400`, await res.text().catch(() => ""));
+      t = Date.now();
       res = await call(step.model, "low", step.headerMs);
+      trace.push(`${step.model}/low/${res?.status ?? "timeout"}/${Date.now() - t}`);
     }
     if (res?.ok && res.body) {
       upstream = res;
-      used = step.model;
       break;
     }
     const status = res?.status ?? 0;
@@ -166,7 +168,7 @@ export async function POST(req: Request) {
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
       // timing only (no secrets): helps to see where a slow answer comes from
-      "Server-Timing": `guard;dur=${tGuard}, prep;dur=${prepMs}, llm;dur=${llmMs};desc="${used.replace(/[^\w.-]/g, "")} try ${tries}"`,
+      "Server-Timing": `guard;dur=${tGuard}, prep;dur=${prepMs}, llm;dur=${llmMs};desc="${trace.join(" ").replace(/[^\w./ -]/g, "")}"`,
     },
   });
 }
