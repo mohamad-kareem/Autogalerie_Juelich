@@ -57,11 +57,17 @@ export async function POST(req: Request) {
     (m, i, all): m is string => !!m && all.indexOf(m) === i,
   );
 
-  // One request to Gemini. Gives up if no answer has started after `headerMs`, so a slow or overloaded
-  // model never keeps the visitor waiting: we move on to the next one instead.
-  const call = async (model: string, thinkingLevel: "minimal" | "low", headerMs: number) => {
+  type Level = "minimal" | "low";
+  type Attempt = { res: Response | null; status: number; abort: () => void };
+  const trace: string[] = [];
+
+  // One request to Gemini. Gives up if no answer has started after `headerMs`.
+  const call = async (model: string, level: Level, headerMs: number, signal: AbortSignal): Promise<Attempt> => {
     const ctrl = new AbortController();
-    let timer = setTimeout(() => ctrl.abort(), headerMs);
+    const abort = () => ctrl.abort();
+    signal.addEventListener("abort", abort, { once: true });
+    const timer = setTimeout(abort, headerMs);
+    const t = Date.now();
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
         method: "POST",
@@ -74,52 +80,81 @@ export async function POST(req: Request) {
             // Thinking tokens count towards this limit, so leave room beyond the short answer.
             maxOutputTokens: 2048,
             // Short customer answers need next to no reasoning: keep it fast and cheap.
-            thinkingConfig: model.startsWith("gemini-2.5") ? { thinkingBudget: 0 } : { thinkingLevel },
+            thinkingConfig: model.startsWith("gemini-2.5") ? { thinkingBudget: 0 } : { thinkingLevel: level },
           },
         }),
         signal: ctrl.signal,
       });
       clearTimeout(timer);
-      timer = setTimeout(() => ctrl.abort(), 45_000); // whole answer
-      return res;
+      trace.push(`${model}/${level}/${res.status}/${Date.now() - t}`);
+      if (res.ok && res.body) {
+        signal.removeEventListener("abort", abort);
+        setTimeout(abort, 45_000); // whole answer
+        return { res, status: res.status, abort };
+      }
+      console.error(`Gemini (${model}):`, res.status, await res.text().catch(() => ""));
+      return { res: null, status: res.status, abort };
     } catch (err) {
       clearTimeout(timer);
-      console.error(`Gemini (${model}):`, ctrl.signal.aborted ? `no answer within ${headerMs} ms` : err);
-      return null;
+      if (!signal.aborted) {
+        trace.push(`${model}/${level}/timeout/${Date.now() - t}`);
+        console.error(`Gemini (${model}):`, ctrl.signal.aborted ? `no answer within ${headerMs} ms` : err);
+      }
+      return { res: null, status: 0, abort };
     }
   };
 
-  // The fast model answers first (measured live: the bigger one often needs far longer than 6 s to start).
-  // If it fails or stalls, the bigger model gets a turn, then the fast one once more.
+  // Google's time to the first word varies a lot from request to request (measured live: 1.4 s to over 8 s,
+  // and the bigger model is often overloaded). So we do not wait on one slow request: the fast model starts
+  // at once, a second request follows if nothing has come after 2.5 s, the bigger model after 5 s, and one more
+  // fast one after 9 s. The first that answers wins; the others are cancelled.
   const fast = models[1] ?? models[0];
-  const plan: { model: string; headerMs: number }[] = [
-    { model: fast, headerMs: 8_000 },
-    { model: models[0], headerMs: 10_000 },
-    { model: fast, headerMs: 12_000 },
+  const plan: { model: string; level: Level; after: number }[] = [
+    { model: fast, level: "minimal", after: 0 },
+    { model: fast, level: "minimal", after: 2_500 },
+    { model: models[0], level: "low", after: 5_000 },
+    { model: fast, level: "low", after: 9_000 },
   ];
-  const trace: string[] = [];
   const tStart = Date.now();
-  let upstream: Response | null = null;
+  const stopAll = new AbortController();
   let busy = false;
-  for (const step of plan) {
-    let t = Date.now();
-    let res = await call(step.model, "minimal", step.headerMs);
-    trace.push(`${step.model}/minimal/${res?.status ?? "timeout"}/${Date.now() - t}`);
-    // A model that does not know "minimal" answers 400: ask again with "low".
-    if (res && res.status === 400) {
-      console.error(`Gemini (${step.model}): 400`, await res.text().catch(() => ""));
-      t = Date.now();
-      res = await call(step.model, "low", step.headerMs);
-      trace.push(`${step.model}/low/${res?.status ?? "timeout"}/${Date.now() - t}`);
-    }
-    if (res?.ok && res.body) {
-      upstream = res;
-      break;
-    }
-    const status = res?.status ?? 0;
-    if (res) console.error(`Gemini (${step.model}):`, status, await res.text().catch(() => ""));
-    busy = !res || status === 429 || status === 503 || status >= 500;
-  }
+  const upstream = await new Promise<Response | null>((resolve) => {
+    let pending = plan.length;
+    let done = false;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const launch = (i: number) => {
+      const step = plan[i];
+      void call(step.model, step.level, 14_000, stopAll.signal).then((a) => {
+        if (done) {
+          if (a.res) a.abort();
+          return;
+        }
+        if (a.res) {
+          done = true;
+          timers.forEach(clearTimeout);
+          resolve(a.res);
+          stopAll.abort(); // cancels the requests that have not answered yet (the winner is detached)
+          return;
+        }
+        busy = busy || a.status === 0 || a.status === 429 || a.status >= 500;
+        pending--;
+        // A failed request starts the next waiting one straight away.
+        const next = plan.findIndex((_, j) => j > i && !started[j]);
+        if (next !== -1) start(next);
+        if (pending === 0) {
+          done = true;
+          resolve(null);
+        }
+      });
+    };
+    const started = plan.map(() => false);
+    const start = (i: number) => {
+      if (started[i] || done) return;
+      started[i] = true;
+      launch(i);
+    };
+    plan.forEach((step, i) => timers.push(setTimeout(() => start(i), step.after)));
+  });
   const llmMs = Date.now() - tStart;
 
   if (!upstream?.body) {
