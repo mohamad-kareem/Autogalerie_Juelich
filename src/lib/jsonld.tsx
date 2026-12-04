@@ -31,7 +31,12 @@ export function dealerJsonLd() {
     email: site.email,
     logo: `${site.url}/icons/icon-512.png`,
     image: `${site.url}/opengraph-image`,
+    description: site.description,
     priceRange: "€€",
+    hasMap: `https://www.google.com/maps/place/?q=place_id:${site.googlePlaceId}`,
+    sameAs: [`https://www.google.com/maps/place/?q=place_id:${site.googlePlaceId}`],
+    areaServed: ["Jülich", "Düren", "Aachen", "Kreis Düren"],
+    makesOffer: { "@type": "Offer", itemOffered: { "@type": "Service", name: "Gebrauchtwagen: Verkauf, Ankauf, Finanzierung, Garantie" } },
     vatID: site.vatId,
     address: {
       "@type": "PostalAddress",

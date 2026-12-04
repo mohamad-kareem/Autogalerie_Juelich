@@ -25,8 +25,11 @@ export async function generateMetadata({ params }: PageProps<"/fahrzeuge/[slug]"
     .filter(Boolean)
     .join(", ");
   const title = `${car.title} – ${formatPrice(car.price)}`;
+  const { sample } = await getStock();
   return {
     title,
+    // Sample cars (shown while mobile.de is not connected) must never reach Google.
+    ...(sample ? { robots: { index: false } } : {}),
     description: `${car.title}: ${facts}. Jetzt bei ${site.name} ansehen, Probefahrt vereinbaren oder Finanzierung anfragen.`,
     alternates: { canonical: `/fahrzeuge/${car.slug}` },
     openGraph: {
