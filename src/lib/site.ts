@@ -4,7 +4,7 @@ export const site = {
   owner: "Hussein Karim",
   description:
     "Geprüfte Gebrauchtwagen in Jülich: faire Preise, ehrliche Beratung, Finanzierung und Inzahlungnahme. Jetzt Bestand ansehen oder Ihr Auto verkaufen.",
-  // The site's address, set in ONE place: the SITE_URL variable in Vercel (e.g. https://www.meine-domain.de).
+  // The site's address, set in ONE place: the SITE_URL variable in Vercel (https://www.autogaleriejuelich.de once the domain is connected).
   // Without it, the address Vercel gives the project is used, so nothing points to a domain we don't own.
   url: (
     process.env.SITE_URL ||
