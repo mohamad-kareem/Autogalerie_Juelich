@@ -67,6 +67,22 @@ export default async function HomePage() {
             <p className="mt-4 max-w-sm text-[0.95rem] leading-relaxed text-white/75">
               Bei uns stehen ausgewählte Fahrzeuge statt Masse. Dafür kennen wir jedes Auto auf dem Hof und nehmen uns Zeit für Ihre Fragen.
             </p>
+            <p className="mt-3 max-w-sm text-[0.95rem] leading-relaxed text-white/75">
+              Die Autogalerie Jülich ist Ihr Händler für geprüfte Gebrauchtwagen in Jülich, an der Alten Dürener Straße, gut erreichbar
+              aus Düren, Aachen und dem ganzen Kreis. Auf Wunsch mit{" "}
+              <Link href="/finanzierung" className="text-white underline decoration-white/40 underline-offset-4 transition-colors hover:text-accent">
+                Finanzierung
+              </Link>
+              ,{" "}
+              <Link href="/garantie" className="text-white underline decoration-white/40 underline-offset-4 transition-colors hover:text-accent">
+                Garantie
+              </Link>{" "}
+              und{" "}
+              <Link href="/ankauf" className="text-white underline decoration-white/40 underline-offset-4 transition-colors hover:text-accent">
+                Inzahlungnahme
+              </Link>{" "}
+              Ihres jetzigen Autos.
+            </p>
           </div>
           <dl className="grid gap-x-10 sm:grid-cols-2">
             {reasons.map((r) => (
