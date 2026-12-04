@@ -4,11 +4,15 @@ export const site = {
   owner: "Hussein Karim",
   description:
     "Geprüfte Gebrauchtwagen in Jülich: faire Preise, ehrliche Beratung, Finanzierung und Inzahlungnahme. Jetzt Bestand ansehen oder Ihr Auto verkaufen.",
-  // The site's address, set in ONE place: the SITE_URL variable in Vercel (https://www.autogaleriejuelich.de once the domain is connected).
-  // Without it, the address Vercel gives the project is used, so nothing points to a domain we don't own.
+  // The site's address, in ONE place. SITE_URL (Vercel variable) wins; without it the live site uses the
+  // official domain, and previews / local development use their own address.
   url: (
     process.env.SITE_URL ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")
+    (process.env.VERCEL_ENV === "production" || (!process.env.VERCEL && process.env.NODE_ENV === "production")
+      ? "https://www.autogaleriejuelich.de"
+      : process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : "http://localhost:3000")
   ).replace(/\/$/, ""),
   email: "autogalerie.juelich@web.de",
   phone: "+49 1523 4205041",
