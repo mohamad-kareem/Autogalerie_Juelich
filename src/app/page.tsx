@@ -36,7 +36,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroSlider slides={slides} aspect={heroImages.length ? heroAspect : undefined}>
+      <HeroSlider slides={slides} aspect={heroImages.length ? heroAspect : undefined} mobileLine="Einsteigen und losfahren.">
         <h1 className={`${heroImages.length && heroTextInImage ? "sr-only " : ""}wide max-w-3xl text-[2rem] leading-[1.08] text-white sm:text-[2.6rem] lg:text-[3.4rem]`}>
           Gebrauchtwagen in Jülich, ehrlich verkauft.
         </h1>

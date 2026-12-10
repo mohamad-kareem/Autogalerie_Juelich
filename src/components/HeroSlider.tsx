@@ -18,6 +18,36 @@ export type HeroSlide = {
 
 const INTERVAL = 6000;
 
+/** Writes a short sentence letter by letter, once. Screen readers get the whole sentence at once. */
+function Typewriter({ text, className = "" }: { text: string; className?: string }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const t = window.setTimeout(() => setN(text.length), 0);
+      return () => window.clearTimeout(t);
+    }
+    let i = 0;
+    let timer = 0;
+    const start = window.setTimeout(() => {
+      timer = window.setInterval(() => {
+        i += 1;
+        setN(i);
+        if (i >= text.length) window.clearInterval(timer);
+      }, 70);
+    }, 500);
+    return () => {
+      window.clearTimeout(start);
+      window.clearInterval(timer);
+    };
+  }, [text]);
+  return (
+    <p className={className} aria-label={text}>
+      <span aria-hidden>{text.slice(0, n)}</span>
+      <span aria-hidden className={`ml-0.5 inline-block h-[0.9em] w-[2px] translate-y-[0.1em] bg-accent ${n >= text.length ? "animate-[ai-pulse_1.1s_ease-in-out_infinite]" : ""}`} />
+    </p>
+  );
+}
+
 /**
  * Full-width hero with auto-advancing photos (crossfade).
  * Only the first photo loads with the page; the others load after it, so Lighthouse stays green.
@@ -28,7 +58,18 @@ const INTERVAL = 6000;
  * bottom, cropping at most about a fifth of its width (around desktopPosition); the search sits inside it.
  * On phones the photo is cropped around `position` and the text sits below it.
  */
-export function HeroSlider({ slides, children, aspect }: { slides: HeroSlide[]; children: ReactNode; aspect?: number }) {
+export function HeroSlider({
+  slides,
+  children,
+  aspect,
+  mobileLine,
+}: {
+  slides: HeroSlide[];
+  children: ReactNode;
+  aspect?: number;
+  /** short sentence typed over the photo on phones */
+  mobileLine?: string;
+}) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [loadRest, setLoadRest] = useState(false);
@@ -96,7 +137,7 @@ export function HeroSlider({ slides, children, aspect }: { slides: HeroSlide[]; 
         onBlurCapture={() => setPaused(false)}
       >
         <div
-          className="relative aspect-[6/5] w-full overflow-hidden sm:aspect-[16/10] md:aspect-auto md:h-[calc(100svh-5rem)] md:min-h-[420px]"
+          className="relative aspect-[1/1] w-full overflow-hidden sm:aspect-[16/10] md:aspect-auto md:h-[calc(100svh-5rem)] md:min-h-[420px]"
         >
           {slides.map((s, i) => (
             <div
@@ -135,6 +176,17 @@ export function HeroSlider({ slides, children, aspect }: { slides: HeroSlide[]; 
           ))}
           {/* keeps the search readable */}
           <div className="absolute inset-x-0 bottom-0 hidden h-1/3 bg-gradient-to-t from-[#1f2933]/55 to-transparent md:block" aria-hidden />
+          {/* phones: the photo fades into the dark area below, with a short typed sentence on it */}
+          <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#1f2933] via-[#1f2933]/55 to-transparent md:hidden" aria-hidden />
+          {mobileLine && (
+            <div className="container-page absolute inset-x-0 bottom-4 md:hidden">
+              <Typewriter
+                text={mobileLine}
+                className="min-h-[1.2em] text-[1.75rem] leading-tight text-white [font-family:var(--font-didot),Didot,serif] [text-shadow:0_2px_12px_rgb(0_0_0/0.6)]"
+              />
+              <p className="mt-1 text-[0.7rem] uppercase tracking-[0.32em] text-white/80">Gebrauchtwagen in Jülich</p>
+            </div>
+          )}
         </div>
 
         <div className="relative overflow-hidden md:static md:overflow-visible">
@@ -148,11 +200,11 @@ export function HeroSlider({ slides, children, aspect }: { slides: HeroSlide[]; 
                 className="h-full w-full scale-[1.15] scale-y-[-1.15] object-cover object-[center_75%] blur-xl saturate-[1.4]"
                 decoding="async"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#1f2933]/15 via-[#1f2933]/35 to-[#1f2933]/70" />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#1f2933] via-[#1f2933]/45 to-[#1f2933]/70" />
               <div className="absolute inset-0 bg-[linear-gradient(160deg,rgb(255_255_255/0.18),transparent_45%)]" />
             </div>
           )}
-          <div className="container-page relative z-10 w-full py-7 md:absolute md:inset-x-0 md:bottom-0 md:py-0 md:pb-10">
+          <div className="container-page relative z-10 w-full pb-7 pt-4 md:absolute md:inset-x-0 md:bottom-0 md:py-0 md:pb-10">
             {children}
             {controls}
           </div>
