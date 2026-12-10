@@ -55,7 +55,7 @@ export const heroImages: {
   overlay?: { title: string; subtitle?: string; tagline?: string };
 }[] = [
   { src: "/hero/hero-volvo.jpg", alt: "Schwarzer Volvo V40 an der Uferpromenade", position: "62% center", desktopPosition: "center", overlay: { title: "Einsteigen und losfahren", subtitle: "Gebrauchtwagen", tagline: "Geprüfte Qualität. Faire Preise." } },
-  { src: "/hero/hero-1.jpg", alt: "Weißer Dacia Sandero vor herbstlichen Bäumen", position: "62% center", desktopPosition: "18% center" },
+  { src: "/hero/hero-dacia.jpg", alt: "Weißer Dacia Sandero Stepway vor einem modernen Gebäude", position: "50% center", desktopPosition: "70% center", overlay: { title: "Einsteigen und losfahren", subtitle: "Gebrauchtwagen", tagline: "Geprüfte Qualität. Faire Preise." } },
 ];
 
 export const serviceLinks = [
