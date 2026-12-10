@@ -164,7 +164,12 @@ export function HeroSlider({
                   style={{ fontFamily: "var(--font-didot), Didot, 'Bodoni 72', serif" }}
                 >
                   <div className="container-page">
-                  <p className="text-[clamp(1.7rem,4.2vw,4.6rem)] leading-none">{s.overlay.title}</p>
+                  {/* typed letter by letter each time this slide comes up */}
+                    {i === index ? (
+                      <Typewriter key={`on-${index}`} text={s.overlay.title} className="min-h-[1em] text-[clamp(1.7rem,4.2vw,4.6rem)] leading-none" />
+                    ) : (
+                      <p className="min-h-[1em] text-[clamp(1.7rem,4.2vw,4.6rem)] leading-none">&nbsp;</p>
+                    )}
                   {s.overlay.subtitle && (
                     <p className="mt-[0.5em] font-sans text-[clamp(0.6rem,1.05vw,1.15rem)] uppercase tracking-[0.55em]">{s.overlay.subtitle}</p>
                   )}
