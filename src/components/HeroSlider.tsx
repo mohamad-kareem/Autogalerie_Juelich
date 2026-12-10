@@ -179,7 +179,7 @@ export function HeroSlider({
           {/* phones: the photo fades into the dark area below, with a short typed sentence on it */}
           <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#1f2933] via-[#1f2933]/55 to-transparent md:hidden" aria-hidden />
           {mobileLine && (
-            <div className="container-page absolute inset-x-0 bottom-4 md:hidden">
+            <div className="container-page absolute inset-x-0 top-0 bg-gradient-to-b from-black/45 to-transparent pb-10 pt-5 md:hidden">
               <Typewriter
                 text={mobileLine}
                 className="min-h-[1.2em] text-[1.75rem] leading-tight text-white [font-family:var(--font-didot),Didot,serif] [text-shadow:0_2px_12px_rgb(0_0_0/0.6)]"
