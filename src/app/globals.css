@@ -183,11 +183,12 @@
 }
 .caret-out { animation: caret-out 0.9s steps(1, end) 3 forwards; }
 
-/* Page scrollbar in the site's colours */
-html::-webkit-scrollbar { width: 12px; }
-html::-webkit-scrollbar-track { background: #2b2f3c; }
-html::-webkit-scrollbar-thumb { background: #5b6178; border: 3px solid #2b2f3c; border-radius: 8px; }
-html::-webkit-scrollbar-thumb:hover, html::-webkit-scrollbar-thumb:active { background: #e8731a; }
+/* Page scrollbar in the site's colours. Chrome reads the page scrollbar's style from body, so both are named. */
+html::-webkit-scrollbar, body::-webkit-scrollbar { width: 12px; }
+html::-webkit-scrollbar-track, body::-webkit-scrollbar-track { background: #2b2f3c; }
+html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb { background: #5b6178; border: 3px solid #2b2f3c; border-radius: 8px; }
+html::-webkit-scrollbar-thumb:hover, html::-webkit-scrollbar-thumb:active,
+body::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:active { background: #e8731a; }
 @supports (-moz-appearance: none) {
   html { scrollbar-color: #5b6178 #2b2f3c; }
 }
