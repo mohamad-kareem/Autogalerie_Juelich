@@ -175,16 +175,3 @@
 @supports not selector(::-webkit-scrollbar) {
   html, * { scrollbar-width: thin; scrollbar-color: rgb(70 75 94 / 0.45) transparent; }
 }
-
-/* Pages with a hero photo (Startseite): the menu bar keeps its solid dark background, but is taller while at
-   the top. The spacer under the fixed bar has the same height, so the photo starts below the bar, uncovered. */
-body:has(#hero-top) .site-header[data-top="true"]:not([data-hero="false"]) .site-header-bar,
-body:has(#hero-top) .site-header-spacer:not([data-hero="false"]) {
-  height: 5rem;
-}
-@media (min-width: 48rem) {
-  body:has(#hero-top) .site-header[data-top="true"]:not([data-hero="false"]) .site-header-bar,
-  body:has(#hero-top) .site-header-spacer:not([data-hero="false"]) {
-    height: 7rem;
-  }
-}

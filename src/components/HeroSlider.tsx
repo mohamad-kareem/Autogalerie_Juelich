@@ -96,7 +96,7 @@ export function HeroSlider({ slides, children, aspect }: { slides: HeroSlide[]; 
         onBlurCapture={() => setPaused(false)}
       >
         <div
-          className="relative aspect-[6/5] w-full overflow-hidden sm:aspect-[16/10] md:aspect-auto md:h-[calc(100svh-7rem)] md:min-h-[420px]"
+          className="relative aspect-[6/5] w-full overflow-hidden sm:aspect-[16/10] md:aspect-auto md:h-[calc(100svh-5rem)] md:min-h-[420px]"
         >
           {slides.map((s, i) => (
             <div
