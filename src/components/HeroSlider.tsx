@@ -159,7 +159,7 @@ export function HeroSlider({
                   src={s.src}
                   alt={i === index ? s.alt : ""}
                   style={{ "--pos": s.position ?? "center", "--dpos": s.desktopPosition ?? "center" } as CSSProperties}
-                  className={`absolute inset-x-0 bottom-0 h-[80%] w-full origin-[var(--pos)] object-cover [mask-image:linear-gradient(to_bottom,transparent,black_26%)] md:bottom-auto md:top-0 md:h-[86%] md:[mask-image:none] object-[var(--pos)] md:origin-[var(--dpos)] md:object-[var(--dpos)] ${i === index && !reduced ? "animate-[heroDrift_16s_ease-in-out_infinite_alternate]" : ""}`}
+                  className={`absolute inset-x-0 bottom-0 h-[60%] w-full origin-[var(--pos)] object-cover [mask-image:linear-gradient(to_bottom,transparent,black_38%)] md:bottom-auto md:top-0 md:h-[86%] md:[mask-image:none] object-[var(--pos)] md:origin-[var(--dpos)] md:object-[var(--dpos)] ${i === index && !reduced ? "animate-[heroDrift_16s_ease-in-out_infinite_alternate]" : ""}`}
                   loading={i === 0 ? "eager" : "lazy"}
                   fetchPriority={i === 0 ? "high" : "low"}
                   decoding="async"
@@ -193,7 +193,7 @@ export function HeroSlider({
           {/* phones: the photo fades into the dark area below, with a short typed sentence on it */}
           <div className="absolute inset-x-0 bottom-0 h-[22%] bg-gradient-to-t from-[#1f2933] to-transparent md:hidden" aria-hidden />
           {mobileLine && (
-            <div className="container-page absolute inset-x-0 top-[27%] -translate-y-1/2 py-4 text-left md:hidden">
+            <div className="container-page absolute inset-x-0 top-[23%] -translate-y-1/2 py-4 text-left md:hidden">
               <Typewriter
                 text={mobileLine}
                 className="min-h-[1.2em] text-[1.75rem] leading-tight text-white [font-family:var(--font-didot),Didot,serif] [text-shadow:0_2px_12px_rgb(0_0_0/0.6)]"
