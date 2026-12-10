@@ -166,16 +166,15 @@ export function Header() {
                 {item.label}
               </Link>
             ))}
-            <a href={site.phoneHref} className="btn-primary mt-6">
-              <PhoneIcon className="h-4 w-4" /> Jetzt anrufen
-            </a>
-            <Link
-              href="/kontakt#nachricht"
-              onClick={() => setOpen(false)}
-              className="mt-3 inline-flex h-11 items-center justify-center rounded-[3px] border border-white/40 px-5 text-sm font-medium text-white transition-colors hover:border-accent hover:text-accent"
-            >
+            <Link href="/kontakt#nachricht" onClick={() => setOpen(false)} className="btn-primary mt-6">
               Anfrage senden
             </Link>
+            <a
+              href={site.phoneHref}
+              className="mt-3 inline-flex h-11 items-center justify-center gap-2 rounded-[3px] border border-white/40 px-5 text-sm font-medium text-white transition-colors hover:border-accent hover:text-accent"
+            >
+              <PhoneIcon className="h-4 w-4" /> Jetzt anrufen
+            </a>
           </nav>
         </div>
       </header>
