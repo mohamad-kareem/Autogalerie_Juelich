@@ -96,9 +96,7 @@ export function HeroSlider({ slides, children, aspect }: { slides: HeroSlide[]; 
         onBlurCapture={() => setPaused(false)}
       >
         <div
-          className="relative aspect-[6/5] w-full overflow-hidden sm:aspect-[16/10] md:aspect-auto md:h-[min(100svh,var(--hero-max))] md:min-h-[480px]"
-          // Fill the screen down to the bottom, but never crop away more than about a fifth of the photo's width.
-          style={{ "--hero-max": `${(100 / aspect).toFixed(2)}vw` } as CSSProperties}
+          className="relative aspect-[6/5] w-full overflow-hidden sm:aspect-[16/10] md:aspect-auto md:h-[calc(100svh-7rem)] md:min-h-[420px]"
         >
           {slides.map((s, i) => (
             <div
