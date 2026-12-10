@@ -135,8 +135,7 @@ export function HeroSlider({ slides, children, aspect }: { slides: HeroSlide[]; 
               )}
             </div>
           ))}
-          {/* keeps the see-through menu bar and the search readable */}
-          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/40 to-transparent" aria-hidden />
+          {/* keeps the search readable */}
           <div className="absolute inset-x-0 bottom-0 hidden h-1/3 bg-gradient-to-t from-[#1f2933]/55 to-transparent md:block" aria-hidden />
         </div>
 
