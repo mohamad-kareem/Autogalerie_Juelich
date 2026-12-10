@@ -149,17 +149,12 @@ export function HeroSlider({
               aria-hidden={i !== index}
             >
               {(i === 0 || loadRest) && (
-                // phones: a soft blurred copy fills the area above the car, so the whole car fits below the text
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={s.src} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-125 object-cover object-[30%_20%] blur-2xl brightness-75 md:hidden" decoding="async" loading={i === 0 ? "eager" : "lazy"} />
-              )}
-              {(i === 0 || loadRest) && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={s.src}
                   alt={i === index ? s.alt : ""}
                   style={{ "--pos": s.position ?? "center", "--dpos": s.desktopPosition ?? "center" } as CSSProperties}
-                  className={`absolute inset-x-0 bottom-0 h-[60%] w-full origin-[var(--pos)] object-cover [mask-image:linear-gradient(to_bottom,transparent,black_38%)] md:bottom-auto md:top-0 md:h-[86%] md:[mask-image:none] object-[var(--pos)] md:origin-[var(--dpos)] md:object-[var(--dpos)] ${i === index && !reduced ? "animate-[heroDrift_16s_ease-in-out_infinite_alternate]" : ""}`}
+                  className={`h-full w-full origin-[var(--pos)] object-cover md:h-[86%] object-[var(--pos)] md:origin-[var(--dpos)] md:object-[var(--dpos)] ${i === index && !reduced ? "animate-[heroDrift_16s_ease-in-out_infinite_alternate]" : ""}`}
                   loading={i === 0 ? "eager" : "lazy"}
                   fetchPriority={i === 0 ? "high" : "low"}
                   decoding="async"
@@ -191,9 +186,9 @@ export function HeroSlider({
           {/* keeps the search readable */}
           <div className="absolute inset-x-0 bottom-0 hidden h-[42%] bg-[linear-gradient(to_top,#1f2933_0%,#1f2933_36%,rgb(31_41_51/0.55)_60%,transparent)] md:block" aria-hidden />
           {/* phones: the photo fades into the dark area below, with a short typed sentence on it */}
-          <div className="absolute inset-x-0 bottom-0 h-[22%] bg-gradient-to-t from-[#1f2933] to-transparent md:hidden" aria-hidden />
+          <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#1f2933] via-[#1f2933]/55 to-transparent md:hidden" aria-hidden />
           {mobileLine && (
-            <div className="container-page absolute inset-x-0 top-[23%] -translate-y-1/2 py-4 text-left md:hidden">
+            <div className="container-page absolute inset-x-0 top-[38%] -translate-y-1/2 bg-[linear-gradient(to_bottom,transparent,rgb(0_0_0/0.45)_30%,rgb(0_0_0/0.45)_70%,transparent)] py-8 text-left md:hidden">
               <Typewriter
                 text={mobileLine}
                 className="min-h-[1.2em] text-[1.75rem] leading-tight text-white [font-family:var(--font-didot),Didot,serif] [text-shadow:0_2px_12px_rgb(0_0_0/0.6)]"
