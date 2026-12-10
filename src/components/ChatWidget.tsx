@@ -111,11 +111,10 @@ export function ChatWidget() {
 
   useEffect(() => {
     if (!open) return;
-    const t = setTimeout(() => field.current?.focus(), 60);
+    // The text field is not focused on opening: on phones that would pop the keyboard up at once.
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     return () => {
-      clearTimeout(t);
       window.removeEventListener("keydown", onKey);
     };
   }, [open, close]);
@@ -160,7 +159,6 @@ export function ChatWidget() {
   const reset = () => {
     setMessages([]);
     setError(null);
-    field.current?.focus();
   };
 
   return (
