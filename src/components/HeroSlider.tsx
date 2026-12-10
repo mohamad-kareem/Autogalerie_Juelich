@@ -140,7 +140,7 @@ export function HeroSlider({
         onBlurCapture={() => setPaused(false)}
       >
         <div
-          className="relative aspect-[1/1] w-full overflow-hidden sm:aspect-[16/10] md:aspect-auto md:h-[calc(100svh-4.5rem)] md:min-h-[420px]"
+          className="relative aspect-[1/1] w-full overflow-hidden md:bg-[#1f2933] sm:aspect-[16/10] md:aspect-auto md:h-[calc(100svh-4.5rem)] md:min-h-[420px]"
         >
           {slides.map((s, i) => (
             <div
@@ -154,7 +154,7 @@ export function HeroSlider({
                   src={s.src}
                   alt={i === index ? s.alt : ""}
                   style={{ "--pos": s.position ?? "center", "--dpos": s.desktopPosition ?? "center" } as CSSProperties}
-                  className={`h-full w-full origin-[var(--pos)] object-cover object-[var(--pos)] md:origin-[var(--dpos)] md:object-[var(--dpos)] ${i === index && !reduced ? "animate-[heroDrift_16s_ease-in-out_infinite_alternate]" : ""}`}
+                  className={`h-full w-full origin-[var(--pos)] object-cover md:h-[86%] object-[var(--pos)] md:origin-[var(--dpos)] md:object-[var(--dpos)] ${i === index && !reduced ? "animate-[heroDrift_16s_ease-in-out_infinite_alternate]" : ""}`}
                   loading={i === 0 ? "eager" : "lazy"}
                   fetchPriority={i === 0 ? "high" : "low"}
                   decoding="async"
@@ -184,7 +184,7 @@ export function HeroSlider({
             </div>
           ))}
           {/* keeps the search readable */}
-          <div className="absolute inset-x-0 bottom-0 hidden h-1/3 bg-gradient-to-t from-[#1f2933]/55 to-transparent md:block" aria-hidden />
+          <div className="absolute inset-x-0 bottom-0 hidden h-[42%] bg-[linear-gradient(to_top,#1f2933_0%,#1f2933_36%,rgb(31_41_51/0.55)_60%,transparent)] md:block" aria-hidden />
           {/* phones: the photo fades into the dark area below, with a short typed sentence on it */}
           <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#1f2933] via-[#1f2933]/55 to-transparent md:hidden" aria-hidden />
           {mobileLine && (
