@@ -63,12 +63,15 @@ export function HeroSlider({
   children,
   aspect,
   mobileLine,
+  rating,
 }: {
   slides: HeroSlide[];
   children: ReactNode;
   aspect?: number;
   /** short sentence typed over the photo on phones */
   mobileLine?: string;
+  /** compact Google rating line, shown under the sentence */
+  rating?: ReactNode;
 }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -174,6 +177,7 @@ export function HeroSlider({
                     <p className="mt-[0.5em] font-sans text-[clamp(0.6rem,1.05vw,1.15rem)] uppercase tracking-[0.55em]">{s.overlay.subtitle}</p>
                   )}
                   {s.overlay.tagline && <p className="mt-[0.35em] text-[clamp(0.95rem,2vw,2.2rem)] italic text-white/95">{s.overlay.tagline}</p>}
+                    {rating && <div className="mt-[1em] text-[1.15rem]">{rating}</div>}
                   </div>
                 </div>
               )}
@@ -190,6 +194,7 @@ export function HeroSlider({
                 className="min-h-[1.2em] text-[1.75rem] leading-tight text-white [font-family:var(--font-didot),Didot,serif] [text-shadow:0_2px_12px_rgb(0_0_0/0.6)]"
               />
               <p className="mt-1 text-[0.7rem] uppercase tracking-[0.32em] text-white/80">Gebrauchtwagen in Jülich</p>
+              {rating && <div className="mt-2.5">{rating}</div>}
             </div>
           )}
         </div>
