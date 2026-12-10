@@ -174,7 +174,7 @@ export function AnkaufForm() {
             </select>
           </Field>
           {text("powerPs", "Leistung (PS)", { inputMode: "numeric", max: 6 })}
-          {text("tuvUntil", "TÜV bis", { max: 7, placeholder: "MM/JJJJ", hint: "Monat und Jahr der nächsten HU" })}
+          {text("tuvUntil", "TÜV bis", { max: 7, placeholder: "MM/JJJJ" })}
           {text("previousOwners", "Anzahl Vorbesitzer", { inputMode: "numeric", max: 3 })}
           {text("exteriorColor", "Farbe", { max: 60 })}
         </div>
