@@ -199,7 +199,7 @@ export function HeroSlider({
           )}
         </div>
 
-        <div className="relative overflow-hidden md:static md:overflow-visible">
+        <div className="relative -mt-6 overflow-hidden md:static md:mt-0 md:overflow-visible">
           {/* phones: blurred mirror image of the photo behind the search (frosted glass look) */}
           {current && (
             <div className="absolute inset-0 md:hidden" aria-hidden>
