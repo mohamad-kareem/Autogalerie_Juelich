@@ -43,7 +43,7 @@ function Typewriter({ text, className = "" }: { text: string; className?: string
   return (
     <p className={className} aria-label={text}>
       <span aria-hidden>{text.slice(0, n)}</span>
-      <span aria-hidden className={`ml-0.5 inline-block h-[0.9em] w-[2px] translate-y-[0.1em] bg-accent ${n >= text.length ? "animate-[ai-pulse_1.1s_ease-in-out_infinite]" : ""}`} />
+      <span aria-hidden className={`ml-0.5 inline-block h-[0.9em] w-[2px] translate-y-[0.1em] bg-accent ${n >= text.length ? "caret-out" : ""}`} />
     </p>
   );
 }
