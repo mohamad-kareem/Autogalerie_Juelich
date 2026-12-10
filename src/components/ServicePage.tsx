@@ -10,7 +10,7 @@ export function ServicePage({ title, lead, href, children }: { title: string; le
         <div className="container-page py-5 md:py-6">
           <Breadcrumbs items={[{ name: title, href }]} />
           <h1 className="mt-1 wide max-w-2xl text-[1.6rem] leading-tight text-ink md:text-[2.1rem]">{title}</h1>
-          <p className="mt-1 max-w-xl text-[0.9rem] text-ink/75">{lead}</p>
+          <p className="mt-1 max-w-xl text-balance text-[0.9rem] text-ink/75">{lead}</p>
         </div>
       </section>
       <div className="container-page grid gap-10 py-10 md:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] md:py-14">

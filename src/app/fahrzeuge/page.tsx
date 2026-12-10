@@ -22,7 +22,7 @@ export default async function StockPage() {
         <div className="container-page py-5 md:py-6">
           <Breadcrumbs items={[{ name: "Fahrzeuge", href: "/fahrzeuge" }]} />
           <h1 className="mt-1 wide text-[1.6rem] leading-tight text-ink md:text-[2.1rem]">Unsere Fahrzeuge</h1>
-          <p className="mt-1 max-w-2xl text-[0.9rem] text-ink/75">
+          <p className="mt-1 max-w-2xl text-balance text-[0.9rem] text-ink/75">
             Probefahrt jederzeit nach Absprache.
           </p>
           {sample && (

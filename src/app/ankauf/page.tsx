@@ -46,7 +46,7 @@ export default function AnkaufPage() {
         <div className="container-page py-5 md:py-6">
           <Breadcrumbs items={[{ name: "Wir kaufen Ihr Auto", href: "/ankauf" }]} />
           <h1 className="mt-1 wide text-[1.6rem] leading-tight text-ink md:text-[2.1rem]">Wir kaufen Ihr Auto</h1>
-          <p className="mt-1 max-w-xl text-[0.9rem] text-ink/75">Daten und Fotos senden, unverbindliches Angebot erhalten.</p>
+          <p className="mt-1 max-w-xl text-balance text-[0.9rem] text-ink/75">Daten und Fotos senden, unverbindliches Angebot erhalten.</p>
         </div>
       </section>
 

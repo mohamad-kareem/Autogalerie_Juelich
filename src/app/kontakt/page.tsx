@@ -19,7 +19,7 @@ export default function KontaktPage() {
           <div>
             <Breadcrumbs items={[{ name: "Kontakt", href: "/kontakt" }]} />
             <h1 className="mt-1 wide text-[1.6rem] leading-tight text-ink md:text-[2.1rem]">Kontakt</h1>
-            <p className="mt-1 max-w-xl text-[0.9rem] text-ink/75">
+            <p className="mt-1 max-w-xl text-balance text-[0.9rem] text-ink/75">
               Fragen zu einem Fahrzeug, Probefahrt, Finanzierung oder Ankauf.
             </p>
           </div>
