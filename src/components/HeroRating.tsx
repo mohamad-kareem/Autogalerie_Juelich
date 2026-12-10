@@ -1,7 +1,7 @@
 import { getGoogleReviews } from "@/lib/reviews";
 import { GoogleG } from "./ReviewsCarousel";
 
-/** One compact line for the hero: Google "G", score, yellow stars, number of reviews. Real data only. */
+/** One compact line for the hero: Google "G", score, yellow stars. Real data only. */
 export async function HeroRating() {
   const data = await getGoogleReviews();
   if (!data || !data.rating) return null;
@@ -20,7 +20,7 @@ export async function HeroRating() {
     <span
       className="inline-flex items-center gap-1.5 font-sans text-[0.8rem] font-medium md:text-[1.05rem] leading-none tracking-normal text-white normal-case [text-shadow:0_1px_8px_rgb(0_0_0/0.6)]"
       role="img"
-      aria-label={`Google-Bewertung: ${score} von 5 Sternen, ${data.count} Bewertungen`}
+      aria-label={`Google-Bewertung: ${score} von 5 Sternen`}
     >
       <span className="grid h-[1.35em] w-[1.35em] place-items-center rounded-full bg-white">
         <GoogleG className="h-[0.9em] w-[0.9em]" />
@@ -32,7 +32,6 @@ export async function HeroRating() {
           {stars}
         </span>
       </span>
-      <span className="font-normal text-white/85">({data.count})</span>
     </span>
   );
 }
